@@ -226,6 +226,16 @@ if (!data.token) {
             Create one
           </Link>
         </p>
+
+        {/* Forgot password link*/}
+        <div className="text-right">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-secondary transition hover:underline"
+          >
+            Forgot password?
+          </Link>
+          </div>
       </div>
     </section>
   )

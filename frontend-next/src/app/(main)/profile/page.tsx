@@ -97,6 +97,7 @@ function Profile() {
         email: email.trim() || null,
       }
 
+
       if (password) {
         updatedData.currentPassword = currentPassword
         updatedData.password = password
