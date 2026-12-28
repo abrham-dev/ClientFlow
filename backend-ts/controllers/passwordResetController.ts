@@ -208,7 +208,7 @@ export async function resetPassword(
           id: resetRecord.userId,
         },
         data: {
-          password,
+          password: passwordHash,
         },
       });
 

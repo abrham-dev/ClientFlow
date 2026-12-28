@@ -167,7 +167,7 @@ if (!data.token) {
               htmlFor="login-username"
               className="block text-sm font-medium text-gray-700"
             >
-              Username
+              Username or Email
             </label>
 
             <input
@@ -179,7 +179,9 @@ if (!data.token) {
               autoComplete="username"
               required
               disabled={isLoading}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-gray-500"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none
+              focus:border-gray-500"
+              placeholder='Enter your username or email'
             />
           </div>
 
