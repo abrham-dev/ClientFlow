@@ -8,7 +8,7 @@ import healthRouter from "./routes/health.routes.js";
 import projectsRouter from "./routes/projects.routes.js";
 import tasksRouter from "./routes/tasks.routes.js";
 import authRouter from "./routes/auth.routes.js";
-
+import passwordResetRouter from "./routes/passwordResetRoutes.js"
 // Load environment variables from the .env file.
 dotenv.config();
 
@@ -40,6 +40,7 @@ app.use("/api/clients", clientsRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/tasks", tasksRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/auth", passwordResetRouter);
 
 // Start the server.
 app.listen(PORT, () => {

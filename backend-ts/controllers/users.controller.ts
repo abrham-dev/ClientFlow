@@ -11,6 +11,10 @@ interface UpdateMeBody {
   password?: unknown;
 }
 
+interface DeleteAccountBody {
+  password?: unknown;
+}
+
 // Get the authenticated user's profile.
 export async function getMe(req: Request, res: Response): Promise<void> {
   try {
@@ -226,6 +230,66 @@ export async function updateMe(
 
     console.error("Error updating profile:", error);
 
+    res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+}
+
+export async function deleteAccount(
+  req: Request<Record<string, string>, unknown, DeleteAccountBody>,
+  res: Response
+): Promise<void> {
+  // Assumes your auth middleware attaches the authenticated user's ID (e.g. req.user?.userId or req.userId)
+  const userId = req.user?.userId;
+  const { password } = req.body ?? {};
+
+  if (!userId) {
+    res.status(401).json({
+      message: "Unauthorized",
+    });
+    return;
+  }
+
+  if (typeof password !== "string" || !password) {
+    res.status(400).json({
+      message: "Current password is required to delete your account",
+    });
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, password: true },
+    });
+
+    if (!user) {
+      res.status(404).json({
+        message: "User not found",
+      });
+      return;
+    }
+
+    const passwordMatch = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatch) {
+      res.status(401).json({
+        message: "Incorrect password",
+      });
+      return;
+    }
+
+    // Cascades to Client -> Project -> Task and PasswordResetToken per schema.prisma
+    await prisma.user.delete({
+      where: { id: user.id },
+    });
+
+    res.status(200).json({
+      message: "Account permanently deleted",
+    });
+  } catch (error: unknown) {
+    console.error("Account deletion failed:", error);
     res.status(500).json({
       message: "Something went wrong",
     });

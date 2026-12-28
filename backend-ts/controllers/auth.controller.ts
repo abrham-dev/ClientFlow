@@ -15,6 +15,7 @@ interface RegisterBody {
 interface LoginBody {
   username?: unknown;
   password?: unknown;
+  email?: unknown;
 }
 
 // Register a new user.
@@ -143,70 +144,68 @@ export async function login(
   req: Request<Record<string, string>, unknown, LoginBody>,
   res: Response
 ): Promise<void> {
-  const { username, password } = req.body ?? {};
+  const { username, email, password } = req.body ?? {};
 
-  // Validate input types.
-  if (
-    typeof username !== "string" ||
-    typeof password !== "string"
-  ) {
+  const rawIdentifier =
+    typeof username === "string"
+      ? username
+      : typeof email === "string"
+        ? email
+        : "";
+
+  if (typeof password !== "string") {
     res.status(400).json({
-      message: "Username and password must be text",
+      message: "Password must be text",
     });
     return;
   }
 
-  const normalizedUsername = username.trim();
+  const normalizedIdentifier = rawIdentifier.trim();
 
-  if (!normalizedUsername || !password) {
+  if (!normalizedIdentifier || !password) {
     res.status(400).json({
-      message: "Username and password are required",
+      message: "Username or email and password are required",
     });
     return;
   }
 
-  // Check JWT configuration.
   const jwtSecret = process.env.JWT_SECRET;
 
   if (!jwtSecret) {
     console.error("JWT_SECRET is not configured");
 
     res.status(500).json({
-     message: "Something went wrong on our end. Please try again in a few moments.",
+      message: "Something went wrong on our end. Please try again in a few moments.",
     });
     return;
   }
 
   try {
-    // Find the user by username.
-    const user = await prisma.user.findUnique({
+    const user = await prisma.user.findFirst({
       where: {
-        username: normalizedUsername,
+        OR: [
+          { username: normalizedIdentifier },
+          { email: normalizedIdentifier.toLowerCase() },
+        ],
       },
     });
 
-    // Reject unknown usernames.
     if (!user) {
       res.status(401).json({
-        message: "Invalid username or password",
+        message: "Invalid username, email, or password",
       });
       return;
     }
 
-    // Compare the submitted password with its stored hash.
-    const passwordMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const passwordMatch = await bcrypt.compare(password, user.password);
 
     if (!passwordMatch) {
       res.status(401).json({
-        message: "Invalid username or password",
+        message: "Invalid username, email, or password",
       });
       return;
     }
 
-    // Generate a JWT.
     const token = jwt.sign(
       {
         userId: user.id,
@@ -224,6 +223,7 @@ export async function login(
       user: {
         id: user.id,
         username: user.username,
+        email: user.email,
       },
     });
   } catch (error: unknown) {

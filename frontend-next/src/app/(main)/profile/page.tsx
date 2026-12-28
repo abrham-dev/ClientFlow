@@ -34,6 +34,12 @@ function Profile() {
   const [message, setMessage] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
+  // Danger Zone state (isolated from profile form state)
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteError, setDeleteError] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+
   useEffect(() => {
     async function fetchProfile() {
       try {
@@ -127,6 +133,73 @@ function Profile() {
       setError("We couldn't connect right now. Please check your internet connection and try again.")
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  function handleOpenDelete() {
+    setDeleteError('')
+    setDeletePassword('')
+    setIsDeleteOpen(true)
+  }
+
+  function handleCancelDelete() {
+    if (isDeleting) return
+    setIsDeleteOpen(false)
+    setDeletePassword('')
+    setDeleteError('')
+  }
+
+  async function handleDeleteAccount(
+    event: SyntheticEvent<HTMLFormElement>
+  ) {
+    event.preventDefault()
+    if (isDeleting) return
+
+    setDeleteError('')
+
+    if (!deletePassword) {
+      setDeleteError('Please enter your current password to delete your account.')
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    if (!token) {
+      setDeleteError('Your session was not found. Please log in again.')
+      return
+    }
+
+    setIsDeleting(true)
+
+    try {
+      const response = await fetch(`${API_URL}/api/users/me`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ password: deletePassword }),
+      })
+
+      //It safely tries to read JSON from the server response and falls
+      // back to {} instead of crashing if the response isn't valid JSON or is empty.
+      let data: ApiError = {}
+      try {
+        data = (await response.json()) as ApiError
+      } catch {
+        data = {}
+      }
+
+      if (!response.ok) {
+        setDeleteError(data.message || 'Failed to delete account.')
+        setIsDeleting(false)
+        return
+      }
+
+      localStorage.removeItem('token')
+      router.replace('/login')
+    } catch {
+      setDeleteError("We couldn't connect right now. Please check your internet connection and try again.")
+      setIsDeleting(false)
     }
   }
 
@@ -269,6 +342,80 @@ function Profile() {
           {isSaving ? 'Saving...' : 'Save Changes'}
         </button>
       </form>
+
+      {/* Danger Zone: separate container & form below Account Information */}
+      <div className="mt-8 max-w-2xl rounded-xl border border-red-200 bg-red-50/50 p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-red-700">
+              Danger Zone
+            </h2>
+            <p className="mt-1 text-sm text-red-900/80">
+              Permanently delete your account and all associated data. This cannot be undone.
+            </p>
+          </div>
+
+          {!isDeleteOpen && (
+            <button
+              type="button"
+              onClick={handleOpenDelete}
+              className="shrink-0 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+            >
+              Delete Account
+            </button>
+          )}
+        </div>
+
+        {isDeleteOpen && (
+          <form onSubmit={handleDeleteAccount} className="mt-5 border-t border-red-200 pt-5 space-y-4">
+            <div>
+              <label
+                htmlFor="deletePassword"
+                className="mb-2 block text-sm font-medium text-red-950"
+              >
+                Enter your password to confirm deletion
+              </label>
+
+              <input
+                id="deletePassword"
+                type="password"
+                value={deletePassword}
+                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                  setDeletePassword(event.target.value)
+                }
+                disabled={isDeleting}
+                autoComplete="current-password"
+                className="w-full rounded-lg border border-red-300 bg-white px-4 py-2"
+              />
+            </div>
+
+            {deleteError && (
+              <p className="text-sm text-red-600" role="alert">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={isDeleting}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDeleting ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCancelDelete}
+                disabled={isDeleting}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </section>
   )
 }
