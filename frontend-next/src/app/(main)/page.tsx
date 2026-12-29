@@ -174,7 +174,7 @@ function Dashboard() {
   return (
     <section>
       {/* Dashboard heading. */}
-      <div>
+      <div className="text-center sm:text-left">
         <h1 className="text-3xl font-bold text-gray-900">
           Dashboard
         </h1>

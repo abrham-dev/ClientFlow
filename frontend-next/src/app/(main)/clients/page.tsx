@@ -249,7 +249,7 @@ function Clients() {
     <section>
       {/* Page heading and Add Client button. */}
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+        <div className="text-center sm:text-left">
           <h1 className="text-2xl font-bold text-gray-900">Clients</h1>
 
           <p className="mt-1 text-sm text-gray-500">

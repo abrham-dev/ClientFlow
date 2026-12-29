@@ -241,7 +241,7 @@ function Tasks() {
   return (
     <section>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="text-center sm:text-left">
           <h1 className="text-3xl font-bold text-gray-900">
             Tasks
           </h1>

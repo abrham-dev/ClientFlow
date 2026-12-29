@@ -301,7 +301,7 @@ function Projects() {
     <section>
       {/* Page heading and Add Project button. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="text-center sm:text-left">
           <h1 className="text-3xl font-bold text-gray-900">
             Projects
           </h1>
