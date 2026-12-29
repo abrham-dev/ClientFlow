@@ -213,6 +213,8 @@ function Profile() {
 
   return (
     <section>
+
+      <div className="text-center sm:text-left">
       <h1 className="text-3xl font-bold text-gray-900">
         Profile
       </h1>
@@ -220,6 +222,7 @@ function Profile() {
       <p className="mt-2 text-gray-600">
         Manage your account information.
       </p>
+      </div>
 
       <form
         onSubmit={handleSaveProfile}

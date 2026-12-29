@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useRef, useState, type SubmitEvent } from "react";
+import { Suspense, useRef, useState, useEffect, type SubmitEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+
 import Link from "next/link";
 
 function ResetPasswordForm() {
@@ -19,6 +20,17 @@ function ResetPasswordForm() {
   const [success, setSuccess] = useState("");
 
   const isSubmitting = useRef(false);
+
+    useEffect(() => {
+      if (!success) return;
+
+      const timer = setTimeout(() => {
+        router.replace("/login");
+      }, 1800);
+
+      return () => clearTimeout(timer);
+    },[success, router]
+    )
 
   async function handleResetPassword(
     event: SubmitEvent<HTMLFormElement>
@@ -109,135 +121,142 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="w-full">
+    <section className="flex min-h-screen items-start justify-center bg-gray-50 px-4 pt-8 sm:items-center sm:pt-0">
+      <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6">
 
-      {/* Page heading */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          Reset your password
-        </h1>
-
-        <p className="mt-2 text-sm text-muted">
-          Create a new password for your Clientflow account.
-        </p>
-      </div>
-
-      {!token ? (
+        {/* Page heading */}
         <div>
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            This password reset link is invalid or missing its token.
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center sm:text-left">
+            Reset your password
+          </h1>
 
-          <div className="mt-6 text-center">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-medium text-secondary transition hover:underline"
-            >
-              Request a new reset link
-            </Link>
-          </div>
+          <p className="mt-2 text-gray-600">
+            Create a new password for your ClientFlow account.
+          </p>
         </div>
-      ) : (
-        <>
-          {/* Reset Password form */}
-          <form onSubmit={handleResetPassword} className="space-y-6">
 
-            {/* New Password */}
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-foreground"
-              >
-                New password
-              </label>
-
-              <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your new password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={72}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-              />
+        {!token ? (
+          <div className="mt-6">
+            <div
+              role="alert"
+              className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
+              This password reset link is invalid or missing its token.
             </div>
 
-            {/* Confirm Password */}
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-foreground"
+            <p className="mt-6 text-center text-sm text-gray-600">
+              Need a new link?{' '}
+              <Link
+                href="/forgot-password"
+                className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
               >
-                Confirm new password
-              </label>
-
-              <input
-                type="password"
-                id="confirmPassword"
-                name="confirmPassword"
-                placeholder="Confirm your new password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={72}
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-              />
-            </div>
-
-            {/* Error message */}
-            {error && (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-              >
-                {error}
-              </div>
-            )}
-
-            {/* Success message */}
-            {success && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-              >
-                {success}
-              </div>
-            )}
-
-            {/* Submit button */}
-            <button
-              type="submit"
-              disabled={loading || Boolean(success)}
-              className="w-full rounded-lg bg-secondary px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-secondary/90 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Resetting password..." : "Reset password"}
-            </button>
-
-          </form>
-
-          {/* Back to login */}
-          <div className="mt-6 text-center">
-            <Link
-              href="/login"
-              className="text-sm font-medium text-secondary transition hover:underline"
-            >
-              Back to login
-            </Link>
+                Request a new reset link
+              </Link>
+            </p>
           </div>
-        </>
-      )}
-    </div>
+        ) : (
+          <>
+            {/* Reset Password form */}
+            <form onSubmit={handleResetPassword} className="mt-6 space-y-4">
+
+              {/* New Password */}
+              <div>
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  New password
+                </label>
+
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your new password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={72}
+                  required
+                  disabled={loading || Boolean(success)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Confirm new password
+                </label>
+
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Confirm your new password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={72}
+                  required
+                  disabled={loading || Boolean(success)}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+
+              {/* Error message */}
+              {error && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                >
+                  {error}
+                </div>
+              )}
+
+              {/* Success message */}
+              {success && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-lg bg-green-50 p-3 text-sm text-green-700"
+                >
+                  {success} Redirecting to login...
+                </div>
+              )}
+
+              {/* Submit button */}
+              <button
+                type="submit"
+                disabled={loading || Boolean(success)}
+                className="w-full rounded-lg bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Resetting password..." : "Reset password"}
+              </button>
+
+            </form>
+
+            {/* Back to login */}
+            <p className="mt-6 text-center text-sm text-gray-600">
+              Remembered your password?{' '}
+              <Link
+                href="/login"
+                className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+              >
+                Back to login
+              </Link>
+            </p>
+          </>
+        )}
+
+      </div>
+    </section>
   );
 }
 
@@ -245,9 +264,11 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full text-sm text-muted">
-          Loading password reset page...
-        </div>
+        <section className="flex min-h-screen items-start justify-center bg-gray-50 px-4 pt-8 sm:items-center sm:pt-0">
+          <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">
+            Loading password reset page...
+          </div>
+        </section>
       }
     >
       <ResetPasswordForm />
