@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
   }
 
  return (
-    <section className="flex min-h-screen items-start justify-center bg-gray-50 px-4 pt-8 sm:items-center sm:pt-0">
+   <section className="flex min-h-dvh items-start justify-center bg-gray-50 px-4 pt-12 pb-8 sm:items-center sm:py-12">
       <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6">
 
         {/* Forgot password heading */}

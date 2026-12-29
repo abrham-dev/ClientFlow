@@ -121,7 +121,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <section className="flex min-h-screen items-start justify-center bg-gray-50 px-4 pt-8 sm:items-center sm:pt-0">
+   <section className="flex min-h-dvh items-start justify-center bg-gray-50 px-4 pt-12 pb-8 sm:items-center sm:py-12">
       <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6">
 
         {/* Page heading */}
@@ -243,7 +243,7 @@ function ResetPasswordForm() {
             </form>
 
             {/* Back to login */}
-            <p className="mt-6 text-center text-sm text-gray-600">
+            <p className="mt-6 text-left text-sm  leading-[11px] text-gray-600">
               Remembered your password?{' '}
               <Link
                 href="/login"
