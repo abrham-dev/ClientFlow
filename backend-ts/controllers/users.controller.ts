@@ -97,34 +97,28 @@ export async function updateMe(
     }
   }
 
-  // Validate and normalize the email.
-  let normalizedEmail: string | null | undefined;
+// Validate and normalize the email.
+  let normalizedEmail: string | undefined;
 
   if (email !== undefined) {
-    if (email === null) {
-      normalizedEmail = null;
-    } else if (typeof email !== "string") {
+    if (typeof email !== "string") {
       res.status(400).json({
         message: "Email must be a string",
       });
       return;
-    } else {
-      normalizedEmail = email.trim().toLowerCase();
-
-      // An empty email means the user wants to remove it.
-      if (normalizedEmail === "") {
-        normalizedEmail = null;
-      } else {
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(normalizedEmail)) {
-          res.status(400).json({
-            message: "Please enter a valid email address",
-          });
-          return;
-        }
-      }
     }
+
+    const trimmedEmail = email.trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!trimmedEmail || !emailPattern.test(trimmedEmail)) {
+      res.status(400).json({
+        message: "Please enter a valid email address",
+      });
+      return;
+    } 
+
+    normalizedEmail = trimmedEmail;
   }
 
   // Validate password change information.
